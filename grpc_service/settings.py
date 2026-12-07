@@ -9,6 +9,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -41,6 +42,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "myapp.middleware.SlowQueryLoggingMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -122,3 +124,31 @@ STATIC_URL = "static/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_USER_MODEL = "myapp.UserModel"
+
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "slow_query_formatter": {
+            "format": "[{asctime}] {levelname}: {message} | sql={sql} | params={params} | time_ms={execution_time_ms} |"
+            " alias={alias}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "slow_query_file": {
+            "level": "WARNING",
+            "class": "logging.FileHandler",
+            "filename": os.path.join(BASE_DIR, "logs", "slow_queries.log"),
+            "formatter": "slow_query_formatter",
+        },
+    },
+    "loggers": {
+        "slow_queries": {
+            "handlers": ["slow_query_file"],
+            "level": "WARNING",
+            "propagate": False,
+        },
+    },
+}
